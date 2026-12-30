@@ -3,61 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy Birthday — Colorful Edition</title>
+  <title>Happy Birthday — Clean Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at top, #1f1428 0%, #09080f 65%, #050508 100%);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 117, 143, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(114, 239, 221, 0.18), transparent 48%),
+        radial-gradient(circle at top, #1f1428 0%, #09080f 65%, #050508 100%);
       color: #fff;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       display: grid;
       place-items: center;
       overflow: hidden;
     }
-
-    /* Start Gate */
-    #start-gate {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      background: radial-gradient(circle at center, rgba(255, 117, 143, 0.22), rgba(8, 8, 12, 0.96));
-      backdrop-filter: blur(8px);
-      transition: opacity 0.7s ease;
-    }
-    #start-gate.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-    #start-btn {
-      padding: 14px 34px;
-      font-size: 18px;
-      font-weight: 700;
-      color: #140b18;
-      background: linear-gradient(135deg, #ffd166, #ff758f, #72efdd);
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow: 0 0 30px rgba(255, 117, 143, 0.55);
-    }
-    .video-url {
-      width: min(520px, 84vw);
-      padding: 12px 16px;
-      color: #fff7e8;
-      background: rgba(14, 10, 20, 0.9);
-      border: 1px solid rgba(255, 209, 102, 0.45);
-      border-radius: 10px;
-      outline: none;
-      font: inherit;
-    }
-    .video-url:focus { border-color: #ffd166; box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.14); }
-    #video-status { min-height: 1.2em; color: #ffd9a0; font-size: 13px; text-align: center; }
 
     /* Phases */
     .phase {
@@ -75,56 +36,102 @@
       opacity: 1;
     }
 
-    /* Phase 1: Dot-Matrix Video */
+    /* Phase 1: Streamable / Direct Video */
     #phase1 {
-      background: radial-gradient(circle at center, #1b1326 0%, #08080b 80%);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 117, 143, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 78%, rgba(114, 239, 221, 0.14), transparent 48%),
+        radial-gradient(circle at center, #1b1326 0%, #08080b 80%);
     }
     .controls {
       position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 10;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
       display: flex;
       gap: 8px;
       align-items: center;
-      max-width: calc(100vw - 24px);
+      padding: 6px;
+      border-radius: 10px;
+      background: rgba(16, 12, 26, 0.72);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      backdrop-filter: blur(8px);
     }
     .btn {
-      background: rgba(25, 18, 36, 0.88);
-      color: #ffe8b3;
+      background: rgba(28, 20, 42, 0.9);
+      color: #fff0d6;
       border: 1px solid rgba(255, 182, 38, 0.55);
-      padding: 6px 12px;
-      border-radius: 6px;
+      padding: 6px 13px;
+      border-radius: 7px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn:hover { background: rgba(255, 182, 38, 0.22); }
-    #canvas {
-      display: block;
-      width: min(94vw, 1440px);
-      height: auto;
-      max-height: 88vh;
-      object-fit: contain;
-      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 182, 38, 0.16);
-      border: 1px solid rgba(255, 220, 160, 0.12);
-      border-radius: 12px;
-      background: #08080b;
+    .btn:hover {
+      background: linear-gradient(135deg, rgba(255, 117, 143, 0.28), rgba(114, 239, 221, 0.24));
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.3);
+      transform: translateY(-1px);
     }
-    #streamable-player {
-      display: none;
+    .video-stage {
+      position: relative;
       width: min(94vw, 1280px);
-      height: min(78vh, 720px);
-      border: 1px solid rgba(255, 220, 160, 0.18);
-      border-radius: 12px;
-      background: #08080b;
-      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 182, 38, 0.16);
+      aspect-ratio: 16 / 9;
+      max-height: 86vh;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(#08080b, #08080b) padding-box,
+        linear-gradient(135deg, rgba(255, 209, 102, 0.65), rgba(255, 117, 143, 0.65), rgba(114, 239, 221, 0.65), rgba(199, 125, 255, 0.65)) border-box;
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.78),
+        0 0 36px rgba(255, 117, 143, 0.22),
+        0 0 60px rgba(114, 239, 221, 0.14);
+    }
+    #streamableFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+    }
+    #canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .top-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      padding: 18px 24px 28px;
+      text-align: center;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(10, 7, 16, 0.85), rgba(10, 7, 16, 0));
+    }
+    .top-banner h2 {
+      font-size: clamp(24px, 3.8vw, 48px);
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ffd166, #ff758f, #72efdd, #c77dff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.7));
+      white-space: pre-line;
     }
     video { display: none; }
     input[type="file"] { display: none; }
 
     /* Phase 2: Heart Tree */
     #phase2 {
-      background: radial-gradient(circle at 70% 50%, #241024 0%, #07050c 75%);
+      background:
+        radial-gradient(circle at 70% 50%, #2b122c 0%, #07050c 75%),
+        radial-gradient(circle at 18% 22%, rgba(114, 239, 221, 0.1), transparent 45%);
       font-family: "Courier New", Courier, monospace;
     }
     #c2 {
@@ -139,6 +146,12 @@
       left: 7%;
       top: 18%;
       width: min(38vw, 420px);
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: rgba(16, 10, 26, 0.52);
+      border: 1px solid rgba(255, 179, 193, 0.26);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 36px rgba(255, 105, 180, 0.18);
       font-size: clamp(15px, 1.8vw, 22px);
       line-height: 1.75;
       color: #fff0f6;
@@ -150,6 +163,7 @@
     .cursor {
       display: inline-block;
       width: 0.55ch;
+      color: #ffd166;
       animation: blink 0.8s steps(1) infinite;
     }
     @keyframes blink {
@@ -157,112 +171,68 @@
       51%, 100% { opacity: 0; }
     }
 
-    /* Phase 3: Particle Vortex Reveal */
+    /* Phase 3 (Last Phase): Balloons & Fireball Fireworks */
     #phase3 {
-      background: radial-gradient(circle at center, #1a1026 0%, #070608 80%);
+      background:
+        radial-gradient(circle at 50% 80%, #241030 0%, #090612 58%, #040308 100%);
+      overflow: hidden;
     }
     #c3 {
-      max-width: 100vw;
-      max-height: 100vh;
-      border-radius: 10px;
-      box-shadow: 0 0 45px rgba(114, 239, 221, 0.18);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
     }
-
-    /* Phase 4: Family & Success Wish */
-    #phase4 {
-      background: radial-gradient(circle at center, #2a1429 0%, #0b0814 78%);
-      padding: 24px;
+    .finale-overlay {
+      position: relative;
+      z-index: 3;
       text-align: center;
-    }
-    .wish-card {
-      max-width: 720px;
-      padding: 42px 34px;
+      padding: 26px 34px;
       border-radius: 22px;
-      background: linear-gradient(160deg, rgba(255, 117, 143, 0.14), rgba(114, 239, 221, 0.08), rgba(16, 12, 26, 0.9));
-      border: 1px solid rgba(255, 209, 102, 0.45);
-      box-shadow: 0 0 60px rgba(255, 117, 143, 0.25);
+      background: rgba(12, 8, 22, 0.42);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      backdrop-filter: blur(5px);
+      box-shadow: 0 0 50px rgba(255, 117, 143, 0.22);
+      pointer-events: none;
     }
-    .wish-card h1 {
-      font-size: clamp(28px, 4.5vw, 46px);
-      margin-bottom: 18px;
-      background: linear-gradient(90deg, #ff758f, #ffd166, #72efdd, #c77dff);
+    .finale-overlay h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      background: linear-gradient(90deg, #ffd166, #ff758f, #72efdd, #c77dff, #ffd166);
+      background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      animation: titleGlow 4s linear infinite;
+      margin-bottom: 10px;
     }
-    .wish-card p {
-      font-size: clamp(18px, 2.3vw, 24px);
-      line-height: 1.85;
-      color: #fff5f8;
+    .finale-overlay p {
+      font-size: clamp(16px, 2vw, 22px);
+      color: #fff3e6;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
     }
-
-    /* Phase 5: Colorful Hindi Finale */
-    #phase5 {
-      background: radial-gradient(circle at 25% 20%, rgba(255, 117, 143, 0.28), transparent 45%),
-                  radial-gradient(circle at 80% 75%, rgba(114, 239, 221, 0.24), transparent 50%),
-                  linear-gradient(135deg, #160c24 0%, #0d1226 55%, #1d0e22 100%);
-      padding: 24px;
-      text-align: center;
-    }
-    .finale-card {
-      max-width: 760px;
-      padding: 46px 36px;
-      border-radius: 26px;
-      background: rgba(15, 12, 28, 0.78);
-      border: 1.5px solid rgba(255, 209, 102, 0.55);
-      box-shadow: 0 0 70px rgba(199, 125, 255, 0.28), 0 0 40px rgba(255, 209, 102, 0.18);
-    }
-    .finale-badge {
-      display: inline-block;
-      padding: 6px 16px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-      font-size: 14px;
-      letter-spacing: 0.6px;
-      color: #120d1d;
-      background: linear-gradient(90deg, #ffd166, #ff8fab, #72efdd);
-      font-weight: 700;
-    }
-    .finale-title {
-      font-size: clamp(30px, 4.8vw, 48px);
-      line-height: 1.3;
-      margin-bottom: 20px;
-      background: linear-gradient(90deg, #ffd166, #ff758f, #72efdd, #ffd166);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .finale-quote {
-      font-size: clamp(19px, 2.5vw, 27px);
-      line-height: 1.9;
-      color: #fff8e7;
-      text-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+    @keyframes titleGlow {
+      to { background-position: 200% center; }
     }
   </style>
 </head>
 <body>
-  <!-- Start Gate for Audio + Video -->
-  <div id="start-gate">
-    <div style="font-size: 16px; color: #ffe8b3;">✨ Har Phase Ke Saath Alag Song &amp; Colorful Surprise ✨</div>
-    <input id="start-video-url" class="video-url" type="url" inputmode="url" autocomplete="url" value="https://streamable.com/tm5mmv" placeholder="Paste a direct video link (MP4 / WebM)" aria-label="Video link" />
-    <div id="video-status" role="status" aria-live="polite">Direct video file links work best. Some hosts block playback in browsers.</div>
-    <button id="start-btn" type="button">Start Birthday Journey 🎉</button>
-  </div>
-
-  <!-- Audio Tracks -->
-  <audio id="song1" src="song1.mp3" preload="auto" loop></audio>
-  <audio id="song2" src="song2.mp3" preload="auto" loop></audio>
-  <audio id="song3" src="song3.mp3" preload="auto" loop></audio>
-
-  <!-- PHASE 1: Dot-Matrix Video -->
-  <section id="phase1" class="phase">
+  <!-- PHASE 1: Streamable / Direct Video -->
+  <section id="phase1" class="phase active">
     <div class="controls">
-      <input id="phase-video-url" class="video-url" type="url" inputmode="url" autocomplete="url" value="https://streamable.com/tm5mmv" placeholder="Paste direct video link" aria-label="Video link" />
-      <button class="btn" id="loadVideoBtn" type="button">Load link</button>
+      <!-- <label class="btn" for="fileInput">Choose Video</label> -->
+      <input id="fileInput" type="file" accept="video/*" />
       <button class="btn" id="restartBtn" type="button">Restart</button>
-      <span id="phase-video-status" aria-live="polite"></span>
     </div>
-      <canvas id="canvas" width="640" height="360"></canvas>
-      <iframe id="streamable-player" title="Streamable video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <video id="video" playsinline muted></video>
+    <div class="video-stage">
+      <div class="top-banner"><h2 id="bannerText"></h2></div>
+      <iframe
+        id="streamableFrame"
+        allow="autoplay; fullscreen"
+        allowfullscreen
+      ></iframe>
+      <canvas id="canvas" width="1280" height="720"></canvas>
+      <video id="video" playsinline muted autoplay preload="auto"></video>
+    </div>
   </section>
 
   <!-- PHASE 2: Heart Tree -->
@@ -271,77 +241,31 @@
     <div id="message-box"><span id="typed"></span><span class="cursor">_</span></div>
   </section>
 
-  <!-- PHASE 3: Particle Vortex Reveal -->
+  <!-- PHASE 3 (LAST PHASE): Balloons & Fireball Fireworks -->
   <section id="phase3" class="phase">
     <canvas id="c3"></canvas>
-  </section>
-
-  <!-- PHASE 4: Family & Success Wish -->
-  <section id="phase4" class="phase">
-    <div class="wish-card">
-      <h1>Happy Birthday 🎂✨</h1>
-      <p>
-        अपनी लाइफ़ के अंदर खुश रहो, हैप्पी बर्थडे।<br />
-        भगवान तुम्हारे हर दिन को और खूबसूरत बनाए,<br />
-        तुम्हारी फ़ैमिली हमेशा तुम्हारा साथ दे,<br />
-        और तुम एक बेहद सक्सेसफ़ुल व शानदार ज़िंदगी एन्जॉय करो। 🌸💫
-      </p>
-    </div>
-  </section>
-
-  <!-- PHASE 5: Colorful Hindi Finale -->
-  <section id="phase5" class="phase">
-    <div class="finale-card">
-      <div class="finale-badge">🌈 Kaynat Ki Sabse Pyari Dua</div>
-      <div class="finale-title">जन्मदिन की ढेरों शुभकामनाएँ ✨</div>
-      <p class="finale-quote">
-        अपनी ज़िंदगी के हर पल में खुलकर एन्जॉय करो,<br />
-        तुम्हारा हर दिन शुभ, उजला और मुस्कानों से भरा रहे।<br />
-        इस पूरी कायनात में तुम्हारा आज का दिन और आने वाला कल<br />
-        बेहद ख़ूबसूरत, रंगीन और यादगार हो। 💖🌈🦋
-      </p>
+    <div class="finale-overlay">
+      <h1>Happy Birthday Sathvika 🎆🎈</h1>
+      <p>May your life be as bright, colorful &amp; joyful as these fireworks! ✨</p>
     </div>
   </section>
 
   <script>
     const MASTER_CONFIG = {
-      phase1Image: "https://streamable.com/ucjvo3",
       phase2DurationSec: 18.0,
-      phase3DurationSec: 12.0,
-      phase4DurationSec: 8.0,
-      // Phase 1 exact parameters
+      streamableUrl: "https://streamable.com/tm5mmv",
+      source: "", // Optional direct .mp4 override (or via Choose Video)
       introText: "When a developer wishes happy birthday to her mahila Mitra",
       introSeconds: 5.0,
       minVideoSeconds: 15.0,
       message: "Happy Birthday\nSathvika",
-      cellSize: 6,
-      dotScale: 0.72,
-      contrast: 1.2,
-      brightnessBias: 2.0,
-      realBlend: 0.38,
-      smoothAlpha: 0.72,
-      tintRgb: [255, 182, 38],
-      bgRgb: [11, 8, 8],
     };
 
-    const songs = {
-      1: document.getElementById("song1"),
-      2: document.getElementById("song2"),
-      3: document.getElementById("song3"),
-    };
-
-    function playSong(phaseNum) {
-      Object.entries(songs).forEach(([k, audio]) => {
-        if (Number(k) !== phaseNum) {
-          audio.pause();
-          audio.currentTime = 0;
-        }
-      });
-      const target = songs[phaseNum];
-      if (target) {
-        target.currentTime = 0;
-        target.play().catch(() => {});
-      }
+    function toStreamableEmbedUrl(url) {
+      if (!url) return "";
+      const match = url.match(/streamable\.com\/(?:e\/)?([a-zA-Z0-9]+)/);
+      if (!match) return "";
+      return `https://streamable.com/e/${match[1]}?autoplay=1&muted=1`;
     }
 
     function showPhase(id) {
@@ -349,73 +273,54 @@
       document.getElementById(id).classList.add("active");
     }
 
-    // ==================== PHASE 1: DOT-MATRIX VIDEO ====================
+    // ==================== PHASE 1 ====================
     const CONFIG = MASTER_CONFIG;
     const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const ctx = canvas.getContext("2d");
+    const iframe = document.getElementById("streamableFrame");
     const video = document.getElementById("video");
-    const streamablePlayer = document.getElementById("streamable-player");
+    const bannerEl = document.getElementById("bannerText");
+    const fileInput = document.getElementById("fileInput");
     const restartBtn = document.getElementById("restartBtn");
-    const startVideoUrl = document.getElementById("start-video-url");
-    const phaseVideoUrl = document.getElementById("phase-video-url");
-    const videoStatus = document.getElementById("video-status");
-    const phaseVideoStatus = document.getElementById("phase-video-status");
-    const loadVideoBtn = document.getElementById("loadVideoBtn");
-    let hideGateAfterLoad = false;
 
-    function setVideoStatus(message) {
-      videoStatus.textContent = message;
-      phaseVideoStatus.textContent = message;
-    }
+    bannerEl.textContent = CONFIG.message;
 
     let phase = "idle";
     let rafId = null;
+    let videoTimerId = null;
     let introStart = 0;
     let videoStart = 0;
-    let prevCells = null;
-    let bannerCanvas = null;
-    let bannerHeight = 0;
-    let offVideo = document.createElement("canvas");
-    let offVideoCtx = offVideo.getContext("2d", { willReadFrequently: true });
-    let softCanvas = document.createElement("canvas");
-    let softCtx = softCanvas.getContext("2d");
     let phase1Finished = false;
-    let phase1Timeout = null;
+    let usingLocalFile = false;
 
     function drawIntroFrame(w, h) {
-      const introCanvas = document.createElement("canvas");
-      introCanvas.width = w;
-      introCanvas.height = h;
-      const g = introCanvas.getContext("2d");
+      const g = ctx;
+      g.clearRect(0, 0, w, h);
 
-      const accent = `rgb(${CONFIG.tintRgb[0]}, ${CONFIG.tintRgb[1]}, ${CONFIG.tintRgb[2]})`;
-      g.fillStyle = "rgb(15, 10, 10)";
+      const bgGrad = g.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      bgGrad.addColorStop(0, "rgb(36, 18, 44)");
+      bgGrad.addColorStop(0.65, "rgb(16, 11, 22)");
+      bgGrad.addColorStop(1, "rgb(8, 7, 12)");
+      g.fillStyle = bgGrad;
       g.fillRect(0, 0, w, h);
 
-      g.fillStyle = "rgb(38, 28, 28)";
-      const step = 24;
-      for (let y = step / 2; y < h; y += step) {
-        for (let x = step / 2; x < w; x += step) {
-          g.beginPath();
-          g.arc(x, y, 1, 0, Math.PI * 2);
-          g.fill();
-        }
-      }
+      const borderGrad = g.createLinearGradient(0, 0, w, h);
+      borderGrad.addColorStop(0, "#ffd166");
+      borderGrad.addColorStop(0.35, "#ff758f");
+      borderGrad.addColorStop(0.7, "#72efdd");
+      borderGrad.addColorStop(1, "#c77dff");
 
-      const pad = 22;
-      g.strokeStyle = "rgb(70, 55, 55)";
-      g.lineWidth = 1;
+      const pad = 24;
+      g.strokeStyle = borderGrad;
+      g.lineWidth = 2;
       g.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
 
-      g.strokeStyle = accent;
-      g.strokeRect(pad + 6, pad + 6, w - (pad + 6) * 2, h - (pad + 6) * 2);
-
-      const fontSize = Math.max(22, Math.round(w / 24));
-      g.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      const fontSize = Math.max(24, Math.round(w / 26));
+      g.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
       g.textAlign = "center";
       g.textBaseline = "middle";
 
-      const maxWidth = w - 90;
+      const maxWidth = w - 110;
       const words = CONFIG.introText.split(" ");
       const lines = [];
       let line = "";
@@ -434,244 +339,77 @@
       const startY = h / 2 - ((lines.length - 1) * lineH) / 2;
 
       g.save();
-      g.shadowColor = accent;
-      g.shadowBlur = 18;
-      g.fillStyle = accent;
+      g.shadowColor = "rgba(255, 117, 143, 0.85)";
+      g.shadowBlur = 22;
+      g.fillStyle = "#fffaf2";
       lines.forEach((l, i) => g.fillText(l, w / 2, startY + i * lineH));
       g.restore();
 
-      g.fillStyle = "rgb(228, 248, 255)";
-      lines.forEach((l, i) => g.fillText(l, w / 2, startY + i * lineH));
-
-      const tagSize = Math.max(12, Math.round(w / 46));
+      const tagSize = Math.max(14, Math.round(w / 52));
       g.font = `${tagSize}px monospace`;
-      g.fillStyle = accent;
-      g.fillText("< compiling birthday wishes... />", w / 2, h - pad - 18);
-
-      return introCanvas;
-    }
-
-    function buildDotMatrixBanner(text, width, height, pitch = 5) {
-      const raw = document.createElement("canvas");
-      raw.width = width;
-      raw.height = height;
-      const rg = raw.getContext("2d", { willReadFrequently: true });
-
-      const lines = text.split("\n");
-      let fontSize = Math.max(26, Math.min(64, Math.floor(width / 10)));
-      const fontFamily = "Arial, Helvetica, sans-serif";
-
-      while (fontSize > 16) {
-        rg.font = `700 ${fontSize}px ${fontFamily}`;
-        const maxW = Math.max(...lines.map((l) => rg.measureText(l).width));
-        if (maxW <= width - 36) break;
-        fontSize -= 2;
-      }
-
-      rg.fillStyle = "#fff";
-      rg.textAlign = "center";
-      rg.textBaseline = "middle";
-      const lineH = fontSize * 1.2;
-      const startY = height / 2 - ((lines.length - 1) * lineH) / 2;
-      lines.forEach((l, i) => rg.fillText(l, width / 2, startY + i * lineH));
-
-      const data = rg.getImageData(0, 0, width, height).data;
-      const gridW = Math.floor(width / pitch);
-      const gridH = Math.floor(height / pitch);
-
-      const dotLayer = document.createElement("canvas");
-      dotLayer.width = width;
-      dotLayer.height = height;
-      const dg = dotLayer.getContext("2d");
-
-      const [tr, tg, tb] = CONFIG.tintRgb;
-      const dotR = pitch * 0.36;
-
-      for (let gy = 0; gy < gridH; gy++) {
-        for (let gx = 0; gx < gridW; gx++) {
-          let sum = 0;
-          for (let py = 0; py < pitch; py++) {
-            for (let px = 0; px < pitch; px++) {
-              const idx = ((gy * pitch + py) * width + (gx * pitch + px)) * 4;
-              sum += data[idx];
-            }
-          }
-          const avg = sum / (pitch * pitch * 255);
-          if (avg > 0.14) {
-            const strength = Math.min(1, avg * 1.35);
-            const r = Math.max(1.0, dotR * (0.7 + 0.3 * strength));
-            const cx = gx * pitch + pitch / 2;
-            const cy = gy * pitch + pitch / 2;
-
-            const grad = dg.createRadialGradient(cx, cy, 0, cx, cy, r * 1.2);
-            grad.addColorStop(0, `rgba(240, 252, 255, ${strength})`);
-            grad.addColorStop(0.55, `rgba(${tr}, ${tg}, ${tb}, ${strength * 0.9})`);
-            grad.addColorStop(1, `rgba(${tr}, ${tg}, ${tb}, 0)`);
-
-            dg.fillStyle = grad;
-            dg.beginPath();
-            dg.arc(cx, cy, r * 1.2, 0, Math.PI * 2);
-            dg.fill();
-          }
-        }
-      }
-
-      const out = document.createElement("canvas");
-      out.width = width;
-      out.height = height;
-      const og = out.getContext("2d");
-      og.save();
-      og.filter = "blur(8px)";
-      og.globalAlpha = 0.65;
-      og.drawImage(dotLayer, 0, 0);
-      og.restore();
-      og.drawImage(dotLayer, 0, 0);
-
-      return out;
-    }
-
-    function setupVideoDimensions() {
-      const srcW = video.videoWidth || 640;
-      const srcH = video.videoHeight || 360;
-      // Keep enough source detail for a sharp desktop presentation while
-      // avoiding oversized frame buffers on very large source videos.
-      const targetW = Math.min(srcW, 1440);
-      const scale = targetW / Math.max(1, srcW);
-      const targetH = Math.max(1, Math.round(srcH * scale));
-
-      canvas.width = targetW;
-      canvas.height = targetH;
-      offVideo.width = targetW;
-      offVideo.height = targetH;
-      softCanvas.width = targetW;
-      softCanvas.height = targetH;
-
-      bannerHeight = Math.max(104, Math.min(Math.floor(targetH / 3), 164));
-      const pitch = targetW >= 480 ? 5 : 4;
-      bannerCanvas = buildDotMatrixBanner(CONFIG.message, targetW, bannerHeight, pitch);
-
-      prevCells = null;
-    }
-
-    function renderDotMatrixVideoFrame() {
-      const w = canvas.width;
-      const h = canvas.height;
-      const cell = CONFIG.cellSize;
-      const gridW = Math.floor(w / cell);
-      const gridH = Math.floor(h / cell);
-      const maxR = (cell * 0.5) * CONFIG.dotScale;
-
-      offVideoCtx.drawImage(video, 0, 0, w, h);
-      const frameData = offVideoCtx.getImageData(0, 0, w, h).data;
-
-      const [br, bg, bb] = CONFIG.bgRgb;
-      ctx.fillStyle = `rgb(${br}, ${bg}, ${bb})`;
-      ctx.fillRect(0, 0, w, h);
-
-      if (CONFIG.realBlend > 0) {
-        softCtx.filter = "blur(1.5px)";
-        softCtx.drawImage(video, 0, 0, w, h);
-        softCtx.filter = "none";
-        ctx.save();
-        ctx.globalAlpha = CONFIG.realBlend * 0.65;
-        ctx.drawImage(softCanvas, 0, 0);
-        ctx.restore();
-      }
-
-      const currentCells = new Float32Array(gridW * gridH);
-      const [tr, tg, tb] = CONFIG.tintRgb;
-
-      for (let gy = 0; gy < gridH; gy++) {
-        for (let gx = 0; gx < gridW; gx++) {
-          let sum = 0;
-          const y0 = gy * cell;
-          const x0 = gx * cell;
-          for (let py = 0; py < cell; py++) {
-            for (let px = 0; px < cell; px++) {
-              const i = ((y0 + py) * w + (x0 + px)) * 4;
-              const gray = 0.299 * frameData[i] + 0.587 * frameData[i + 1] + 0.114 * frameData[i + 2];
-              const adj = Math.min(255, Math.max(0, (gray - 128) * CONFIG.contrast + 128 + CONFIG.brightnessBias));
-              sum += adj;
-            }
-          }
-          let val = sum / (cell * cell * 255);
-          const idx = gy * gridW + gx;
-          if (prevCells) {
-            val = CONFIG.smoothAlpha * val + (1 - CONFIG.smoothAlpha) * prevCells[idx];
-          }
-          currentCells[idx] = val;
-
-          const intensity = Math.min(1, val * 1.25);
-          if (intensity > 0.03) {
-            const cx = x0 + cell / 2;
-            const cy = y0 + cell / 2;
-            const r = Math.max(0.8, maxR * Math.pow(intensity, 0.55));
-            ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${intensity})`;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-      prevCells = currentCells;
-
-      ctx.fillStyle = "rgba(8, 8, 11, 0.75)";
-      ctx.fillRect(0, 0, w, bannerHeight);
-      if (bannerCanvas) {
-        ctx.drawImage(bannerCanvas, 0, 0);
-      }
+      g.fillStyle = "#72efdd";
+      g.fillText("< compiling colorful birthday wishes... />", w / 2, h - pad - 22);
     }
 
     function advanceFromPhase1() {
       if (phase1Finished) return;
       phase1Finished = true;
-      if (phase1Timeout) clearTimeout(phase1Timeout);
-      phase1Timeout = null;
       phase = "done";
       video.pause();
-      streamablePlayer.style.display = "none";
-      streamablePlayer.src = "about:blank";
+      iframe.src = "";
       if (rafId) cancelAnimationFrame(rafId);
+      if (videoTimerId) clearTimeout(videoTimerId);
       startPhase2();
+    }
+
+    function startVideoStage() {
+      phase = "video";
+      videoStart = performance.now();
+
+      if (usingLocalFile || CONFIG.source) {
+        iframe.style.display = "none";
+        canvas.style.display = "block";
+        video.src = usingLocalFile ? video.src : CONFIG.source;
+        video.currentTime = 0;
+        video.play().catch(() => {});
+
+        const drawLocal = () => {
+          if (phase !== "video") return;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          if ((performance.now() - videoStart) / 1000 >= CONFIG.minVideoSeconds) {
+            advanceFromPhase1();
+            return;
+          }
+          rafId = requestAnimationFrame(drawLocal);
+        };
+        rafId = requestAnimationFrame(drawLocal);
+      } else {
+        canvas.style.display = "none";
+        iframe.style.display = "block";
+        iframe.src = toStreamableEmbedUrl(CONFIG.streamableUrl);
+        videoTimerId = setTimeout(advanceFromPhase1, CONFIG.minVideoSeconds * 1000);
+      }
     }
 
     function startSequence() {
       if (rafId) cancelAnimationFrame(rafId);
+      if (videoTimerId) clearTimeout(videoTimerId);
       phase1Finished = false;
       phase = "intro";
       introStart = performance.now();
+      iframe.src = "";
+      iframe.style.display = "none";
+      canvas.style.display = "block";
       showPhase("phase1");
-      playSong(1);
-
-      const srcW = video.videoWidth || 640;
-      const srcH = video.videoHeight || 360;
-      const w = Math.min(srcW, 1440);
-      const h = Math.max(1, Math.round((srcH / srcW) * w));
-      canvas.width = w;
-      canvas.height = h;
-      const introImg = drawIntroFrame(w, h);
 
       const loop = (now) => {
-        if (phase === "intro") {
-          ctx.drawImage(introImg, 0, 0);
-          if ((now - introStart) / 1000 >= CONFIG.introSeconds) {
-            setupVideoDimensions();
-            phase = "video";
-            videoStart = now;
-            video.currentTime = 0;
-            video.play().catch(() => {});
-          }
-          rafId = requestAnimationFrame(loop);
+        if (phase !== "intro") return;
+        drawIntroFrame(canvas.width, canvas.height);
+        if ((now - introStart) / 1000 >= CONFIG.introSeconds) {
+          startVideoStage();
           return;
         }
-        if (phase === "video") {
-          renderDotMatrixVideoFrame();
-          if ((now - videoStart) / 1000 >= CONFIG.minVideoSeconds) {
-            advanceFromPhase1();
-            return;
-          }
-          rafId = requestAnimationFrame(loop);
-        }
+        rafId = requestAnimationFrame(loop);
       };
       rafId = requestAnimationFrame(loop);
     }
@@ -692,82 +430,12 @@
       }
     });
 
-    function loadVideoFromLink(rawUrl, hideGate = false) {
-      const value = rawUrl.trim();
-      if (!value) {
-        setVideoStatus("Paste a direct video link first.");
-        return;
-      }
-
-      let url;
-      try {
-        url = new URL(value);
-        if (!["http:", "https:"].includes(url.protocol)) throw new Error("Unsupported protocol");
-      } catch {
-        setVideoStatus("Enter a valid http:// or https:// video link.");
-        return;
-      }
-
-      const streamableMatch = url.hostname.toLowerCase().replace(/^www\./, "").match(/^streamable\.com$/)
-        ? url.pathname.match(/^\/(?:e\/)?([a-z0-9]+)\/?$/i)
-        : null;
-      if (streamableMatch) {
-        if (rafId) cancelAnimationFrame(rafId);
-        if (phase1Timeout) clearTimeout(phase1Timeout);
-        phase1Finished = false;
-        phase = "streamable";
-        hideGateAfterLoad = false;
-        startVideoUrl.value = url.href;
-        phaseVideoUrl.value = url.href;
-        setVideoStatus("Opening Streamable player…");
-        video.pause();
-        video.removeAttribute("src");
-        video.load();
-        canvas.style.display = "none";
-        streamablePlayer.style.display = "block";
-        streamablePlayer.src = `https://streamable.com/e/${streamableMatch[1]}?autoplay=1&muted=1`;
-        showPhase("phase1");
-        playSong(1);
-        if (hideGate) document.getElementById("start-gate").classList.add("hidden");
-        setVideoStatus("Streamable player loaded. Dot-matrix rendering is available for direct MP4/WebM links.");
-        phase1Timeout = setTimeout(advanceFromPhase1, (CONFIG.introSeconds + CONFIG.minVideoSeconds) * 1000);
-        return;
-      }
-
-      if (rafId) cancelAnimationFrame(rafId);
-      phase = "loading";
-      hideGateAfterLoad = hideGate;
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      video.crossOrigin = "anonymous";
-      setVideoStatus("Loading video link…");
-      video.src = url.href;
-      video.load();
-    }
-
-    video.addEventListener("loadedmetadata", () => {
-      phaseVideoUrl.value = video.currentSrc || video.src;
-      startVideoUrl.value = phaseVideoUrl.value;
-      setVideoStatus("Video ready.");
-      if (hideGateAfterLoad) {
-        document.getElementById("start-gate").classList.add("hidden");
-        hideGateAfterLoad = false;
-      }
-      canvas.style.display = "block";
-      streamablePlayer.style.display = "none";
-      streamablePlayer.src = "about:blank";
-      startSequence();
-    });
-
-    video.addEventListener("error", () => {
-      phase = "idle";
-      setVideoStatus("Could not load this link. Use a direct MP4/WebM URL that allows browser playback.");
-    });
-
-    loadVideoBtn.addEventListener("click", () => loadVideoFromLink(phaseVideoUrl.value));
-    phaseVideoUrl.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") loadVideoFromLink(phaseVideoUrl.value);
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      usingLocalFile = true;
+      video.src = URL.createObjectURL(file);
+      video.onloadedmetadata = () => startSequence();
     });
 
     restartBtn.addEventListener("click", () => startSequence());
@@ -775,7 +443,6 @@
     // ==================== PHASE 2: HEART TREE ====================
     function startPhase2() {
       showPhase("phase2");
-      playSong(2);
 
       const c2 = document.getElementById("c2");
       const ctx2 = c2.getContext("2d");
@@ -905,103 +572,212 @@
       requestAnimationFrame(frame);
     }
 
-    // ==================== PHASE 3: PARTICLE VORTEX ====================
+    // ==================== PHASE 3 (LAST PHASE): BALLOONS & FIREBALLS ====================
     function startPhase3() {
       showPhase("phase3");
-      playSong(3);
 
       const c3 = document.getElementById("c3");
       const ctx3 = c3.getContext("2d");
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = MASTER_CONFIG.phase1Image;
+      let W = 0, H = 0;
 
-      const COUNT = 4500;
-      let particles = [], start = performance.now();
+      function resize3() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        c3.width = W * dpr;
+        c3.height = H * dpr;
+        ctx3.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize3();
+      window.addEventListener("resize", resize3);
 
-      img.onload = () => {
-        c3.width = 600; c3.height = 750;
-        const off = document.createElement("canvas");
-        off.width = 150; off.height = 188;
-        const octx = off.getContext("2d");
-        octx.drawImage(img, 0, 0, off.width, off.height);
-        const data = octx.getImageData(0, 0, off.width, off.height).data;
-        const sampled = [];
-        for (let y = 0; y < off.height; y += 2) {
-          for (let x = 0; x < off.width; x += 2) {
-            const i = (y * off.width + x) * 4;
-            if (data[i + 3] > 40) {
-              sampled.push({
-                tx: (x / off.width) * c3.width,
-                ty: (y / off.height) * c3.height,
-                color: `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`
-              });
-            }
+      const balloonColors = [
+        "#ff4d6d", "#ffd166", "#72efdd", "#c77dff",
+        "#ff9f1c", "#4cc9f0", "#ff758f", "#80ed99"
+      ];
+      const fireColors = [
+        "#ffbe0b", "#fb5607", "#ff006e", "#8338ec",
+        "#3a86ff", "#72efdd", "#ffd166", "#ff595e"
+      ];
+
+      const balloons = Array.from({ length: 24 }, () => createBalloon(true));
+
+      function createBalloon(randomY = false) {
+        const r = 18 + Math.random() * 18;
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : H + r + 40 + Math.random() * 120,
+          r,
+          color: balloonColors[Math.floor(Math.random() * balloonColors.length)],
+          speedY: 0.75 + Math.random() * 1.15,
+          swayAmp: 12 + Math.random() * 20,
+          swaySpeed: 0.0012 + Math.random() * 0.0015,
+          phase: Math.random() * Math.PI * 2,
+          stringLen: 36 + Math.random() * 24,
+        };
+      }
+
+      const rockets = [];
+      const sparks = [];
+      let lastLaunch = 0;
+
+      function launchFireball() {
+        rockets.push({
+          x: W * (0.12 + Math.random() * 0.76),
+          y: H + 10,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(9.5 + Math.random() * 4.5),
+          targetY: H * (0.14 + Math.random() * 0.36),
+          color: fireColors[Math.floor(Math.random() * fireColors.length)],
+          trail: [],
+        });
+      }
+
+      function explode(x, y, baseColor) {
+        const count = 48 + Math.floor(Math.random() * 34);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+          const speed = 1.6 + Math.random() * 5.2;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1.0,
+            decay: 0.012 + Math.random() * 0.014,
+            size: 2 + Math.random() * 2.8,
+            color: i % 3 === 0 ? "#fff5d6" : baseColor,
+          });
+        }
+      }
+
+      function drawBalloon(b, t) {
+        const bx = b.x + Math.sin(t * b.swaySpeed + b.phase) * b.swayAmp;
+        const by = b.y;
+
+        ctx3.save();
+        ctx3.strokeStyle = "rgba(255, 240, 220, 0.55)";
+        ctx3.lineWidth = 1.2;
+        ctx3.beginPath();
+        ctx3.moveTo(bx, by + b.r * 1.15);
+        ctx3.quadraticCurveTo(
+          bx + Math.sin(t * 0.003 + b.phase) * 10,
+          by + b.r * 1.15 + b.stringLen * 0.5,
+          bx - Math.sin(t * 0.002 + b.phase) * 6,
+          by + b.r * 1.15 + b.stringLen
+        );
+        ctx3.stroke();
+
+        ctx3.fillStyle = b.color;
+        ctx3.shadowColor = b.color;
+        ctx3.shadowBlur = 16;
+        ctx3.beginPath();
+        ctx3.ellipse(bx, by, b.r * 0.88, b.r * 1.12, 0, 0, Math.PI * 2);
+        ctx3.fill();
+
+        ctx3.shadowBlur = 0;
+        ctx3.fillStyle = "rgba(255, 255, 255, 0.35)";
+        ctx3.beginPath();
+        ctx3.ellipse(bx - b.r * 0.28, by - b.r * 0.36, b.r * 0.18, b.r * 0.32, -0.45, 0, Math.PI * 2);
+        ctx3.fill();
+
+        ctx3.fillStyle = b.color;
+        ctx3.beginPath();
+        ctx3.moveTo(bx - 4, by + b.r * 1.12);
+        ctx3.lineTo(bx + 4, by + b.r * 1.12);
+        ctx3.lineTo(bx, by + b.r * 1.12 + 6);
+        ctx3.closePath();
+        ctx3.fill();
+        ctx3.restore();
+      }
+
+      function animate3(now) {
+        ctx3.fillStyle = "rgba(9, 6, 18, 0.24)";
+        ctx3.fillRect(0, 0, W, H);
+
+        if (now - lastLaunch > 520 + Math.random() * 480) {
+          launchFireball();
+          if (Math.random() > 0.55) launchFireball();
+          lastLaunch = now;
+        }
+
+        for (let i = 0; i < balloons.length; i++) {
+          const b = balloons[i];
+          b.y -= b.speedY;
+          if (b.y < -b.r - b.stringLen - 20) {
+            balloons[i] = createBalloon(false);
+          }
+          drawBalloon(balloons[i], now);
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 10) r.trail.shift();
+
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.12;
+
+          for (let j = 0; j < r.trail.length; j++) {
+            const p = r.trail[j];
+            const alpha = j / r.trail.length;
+            ctx3.fillStyle = `rgba(255, 220, 140, ${alpha * 0.7})`;
+            ctx3.beginPath();
+            ctx3.arc(p.x, p.y, 1.5 + alpha * 2.5, 0, Math.PI * 2);
+            ctx3.fill();
+          }
+
+          ctx3.save();
+          ctx3.fillStyle = r.color;
+          ctx3.shadowColor = r.color;
+          ctx3.shadowBlur = 18;
+          ctx3.beginPath();
+          ctx3.arc(r.x, r.y, 4.2, 0, Math.PI * 2);
+          ctx3.fill();
+          ctx3.restore();
+
+          if (r.y <= r.targetY || r.vy >= -0.5) {
+            explode(r.x, r.y, r.color);
+            rockets.splice(i, 1);
           }
         }
-        particles = Array.from({ length: COUNT }, (_, i) => {
-          const s = sampled[i % sampled.length];
-          const angle = Math.random() * Math.PI * 2;
-          const radius = Math.hypot(c3.width, c3.height) * (0.4 + Math.random() * 0.5);
-          return {
-            x: c3.width / 2 + Math.cos(angle) * radius,
-            y: c3.height / 2 + Math.sin(angle) * radius,
-            tx: s.tx, ty: s.ty, color: s.color,
-            size: 1 + Math.random() * 1.8,
-            driftX: (Math.random() - 0.5) * 0.35,
-            driftY: -0.2 - Math.random() * 0.5
-          };
-        });
-        requestAnimationFrame(loop);
-      };
 
-      img.onerror = () => setTimeout(startPhase4, 1000);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.985;
+          s.vy = s.vy * 0.985 + 0.06;
+          s.life -= s.decay;
 
-      function loop(now) {
-        const t = (now - start) / 1000;
-        ctx3.fillStyle = "rgba(7, 6, 8, 0.22)";
-        ctx3.fillRect(0, 0, c3.width, c3.height);
+          if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
 
-        const cx = c3.width / 2, cy = c3.height / 2;
-        const pull = Math.min(1, Math.max(0, (t - 1.5) / 6.5));
-        for (const p of particles) {
-          const dx = cx - p.x, dy = cy - p.y;
-          const swirl = 0.045 * (1 - pull * 0.75);
-          p.x += (dx * swirl - dy * swirl) * 0.08 + (p.tx - p.x) * (0.015 + pull * 0.14);
-          p.y += (dy * swirl + dx * swirl) * 0.08 + (p.ty - p.y) * (0.015 + pull * 0.14);
-          if (t > 9.5) { p.x += p.driftX; p.y += p.driftY; }
-          ctx3.fillStyle = p.color;
-          ctx3.fillRect(p.x, p.y, p.size, p.size);
+          ctx3.save();
+          ctx3.globalAlpha = s.life;
+          ctx3.fillStyle = s.color;
+          ctx3.shadowColor = s.color;
+          ctx3.shadowBlur = 10;
+          ctx3.beginPath();
+          ctx3.arc(s.x, s.y, s.size * s.life + 0.6, 0, Math.PI * 2);
+          ctx3.fill();
+          ctx3.restore();
         }
-        if (t > 8.2) {
-          ctx3.save(); ctx3.globalAlpha = Math.min(1, (t - 8.2) / 2.2) * 0.92;
-          ctx3.drawImage(img, 0, 0, c3.width, c3.height); ctx3.restore();
-        }
-        if (t > 8.0 && t < 9.2) {
-          const flash = 1 - Math.abs((t - 8.6) / 0.6);
-          ctx3.fillStyle = `rgba(255,255,255,${Math.max(0, flash) * 0.85})`;
-          ctx3.fillRect(0, 0, c3.width, c3.height);
-        }
-        if (t >= MASTER_CONFIG.phase3DurationSec) {
-          startPhase4();
-          return;
-        }
-        requestAnimationFrame(loop);
+
+        requestAnimationFrame(animate3);
       }
+
+      launchFireball();
+      launchFireball();
+      requestAnimationFrame(animate3);
     }
 
-    // ==================== PHASE 4 & 5 ====================
-    function startPhase4() {
-      showPhase("phase4");
-      setTimeout(startPhase5, MASTER_CONFIG.phase4DurationSec * 1000);
-    }
-
-    function startPhase5() {
-      showPhase("phase5");
-    }
-
-    document.getElementById("start-btn").addEventListener("click", () => {
-      loadVideoFromLink(startVideoUrl.value, true);
+    // ==================== AUTO-START ON DEPLOY ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      startSequence();
     });
   </script>
 </body>
