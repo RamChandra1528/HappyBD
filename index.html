@@ -2,13 +2,14 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Happy Birthday — Clean Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100dvh;
       background:
         radial-gradient(circle at 18% 12%, rgba(255, 117, 143, 0.22), transparent 42%),
         radial-gradient(circle at 82% 85%, rgba(114, 239, 221, 0.18), transparent 48%),
@@ -18,6 +19,7 @@
       display: grid;
       place-items: center;
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     /* Phases */
@@ -25,11 +27,16 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       display: none;
       place-items: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
       opacity: 0;
-      transition: opacity 0.8s ease;
+      transition: opacity 0.55s ease;
     }
     .phase.active {
       display: grid;
@@ -45,27 +52,28 @@
     }
     .controls {
       position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 20;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 25;
       display: flex;
       gap: 8px;
       align-items: center;
       padding: 6px;
       border-radius: 10px;
-      background: rgba(16, 12, 26, 0.72);
+      background: rgba(16, 12, 26, 0.78);
       border: 1px solid rgba(255, 209, 102, 0.28);
       backdrop-filter: blur(8px);
     }
     .btn {
-      background: rgba(28, 20, 42, 0.9);
+      background: rgba(28, 20, 42, 0.92);
       color: #fff0d6;
       border: 1px solid rgba(255, 182, 38, 0.55);
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 7px;
-      font-size: 13px;
+      font-size: clamp(12px, 2.6vw, 13px);
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .btn:hover {
@@ -75,10 +83,11 @@
     }
     .video-stage {
       position: relative;
-      width: min(94vw, 1280px);
-      aspect-ratio: 16 / 9;
-      max-height: 86vh;
-      border-radius: 16px;
+      width: min(95vw, 1280px);
+      max-width: 100%;
+      max-height: calc(100dvh - 84px);
+      aspect-ratio: var(--stage-ratio, 16 / 9);
+      border-radius: clamp(12px, 2vw, 18px);
       overflow: hidden;
       border: 1.5px solid transparent;
       background:
@@ -110,13 +119,14 @@
       left: 0;
       right: 0;
       z-index: 4;
-      padding: 18px 24px 28px;
+      padding: clamp(10px, 2.2vw, 20px) clamp(12px, 3vw, 28px) clamp(16px, 3vw, 28px);
       text-align: center;
       pointer-events: none;
-      background: linear-gradient(to bottom, rgba(10, 7, 16, 0.85), rgba(10, 7, 16, 0));
+      display: none;
+      background: linear-gradient(to bottom, rgba(10, 7, 16, 0.86), rgba(10, 7, 16, 0));
     }
     .top-banner h2 {
-      font-size: clamp(24px, 3.8vw, 48px);
+      font-size: clamp(20px, 4vw, 48px);
       line-height: 1.15;
       background: linear-gradient(90deg, #ffd166, #ff758f, #72efdd, #c77dff);
       -webkit-background-clip: text;
@@ -138,22 +148,22 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       display: block;
     }
     #message-box {
       position: fixed;
-      left: 7%;
-      top: 18%;
-      width: min(38vw, 420px);
-      padding: 20px 22px;
+      left: clamp(14px, 6vw, 84px);
+      top: clamp(68px, 15vh, 140px);
+      width: min(88vw, 420px);
+      padding: clamp(14px, 2.5vw, 22px);
       border-radius: 16px;
-      background: rgba(16, 10, 26, 0.52);
+      background: rgba(16, 10, 26, 0.62);
       border: 1px solid rgba(255, 179, 193, 0.26);
       backdrop-filter: blur(6px);
       box-shadow: 0 0 36px rgba(255, 105, 180, 0.18);
-      font-size: clamp(15px, 1.8vw, 22px);
-      line-height: 1.75;
+      font-size: clamp(14px, 2.2vw, 22px);
+      line-height: 1.7;
       color: #fff0f6;
       text-shadow: 0 0 14px rgba(255, 105, 180, 0.65);
       white-space: pre-wrap;
@@ -181,23 +191,24 @@
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       display: block;
     }
     .finale-overlay {
       position: relative;
       z-index: 3;
+      width: min(92vw, 680px);
       text-align: center;
-      padding: 26px 34px;
+      padding: clamp(20px, 4vw, 34px) clamp(18px, 4vw, 36px);
       border-radius: 22px;
-      background: rgba(12, 8, 22, 0.42);
+      background: rgba(12, 8, 22, 0.52);
       border: 1px solid rgba(255, 209, 102, 0.35);
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
       box-shadow: 0 0 50px rgba(255, 117, 143, 0.22);
       pointer-events: none;
     }
     .finale-overlay h1 {
-      font-size: clamp(32px, 5vw, 56px);
+      font-size: clamp(24px, 5.2vw, 56px);
       background: linear-gradient(90deg, #ffd166, #ff758f, #72efdd, #c77dff, #ffd166);
       background-size: 200% auto;
       -webkit-background-clip: text;
@@ -206,12 +217,28 @@
       margin-bottom: 10px;
     }
     .finale-overlay p {
-      font-size: clamp(16px, 2vw, 22px);
+      font-size: clamp(14px, 2.4vw, 22px);
       color: #fff3e6;
       text-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
     }
     @keyframes titleGlow {
       to { background-position: 200% center; }
+    }
+
+    @media (max-width: 768px) {
+      .video-stage {
+        width: 100%;
+        max-height: calc(100dvh - 108px);
+        margin-top: 38px;
+      }
+      #message-box {
+        left: 50%;
+        transform: translateX(-50%);
+        top: max(62px, env(safe-area-inset-top) + 46px);
+        width: min(92vw, 420px);
+        max-height: 36dvh;
+        overflow: hidden;
+      }
     }
   </style>
 </head>
@@ -219,12 +246,12 @@
   <!-- PHASE 1: Streamable / Direct Video -->
   <section id="phase1" class="phase active">
     <div class="controls">
-      <!-- <label class="btn" for="fileInput">Choose Video</label> -->
+      <label class="btn" for="fileInput">Choose Video</label>
       <input id="fileInput" type="file" accept="video/*" />
       <button class="btn" id="restartBtn" type="button">Restart</button>
     </div>
-    <div class="video-stage">
-      <div class="top-banner"><h2 id="bannerText"></h2></div>
+    <div class="video-stage" id="videoStage">
+      <div class="top-banner" id="topBanner"><h2 id="bannerText"></h2></div>
       <iframe
         id="streamableFrame"
         allow="autoplay; fullscreen"
@@ -275,10 +302,12 @@
 
     // ==================== PHASE 1 ====================
     const CONFIG = MASTER_CONFIG;
+    const videoStage = document.getElementById("videoStage");
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
     const iframe = document.getElementById("streamableFrame");
     const video = document.getElementById("video");
+    const topBanner = document.getElementById("topBanner");
     const bannerEl = document.getElementById("bannerText");
     const fileInput = document.getElementById("fileInput");
     const restartBtn = document.getElementById("restartBtn");
@@ -287,11 +316,40 @@
 
     let phase = "idle";
     let rafId = null;
+    let phase2RafId = null;
+    let phase3RafId = null;
     let videoTimerId = null;
+    let phase2TimerId = null;
+    let typingTimer = null;
     let introStart = 0;
     let videoStart = 0;
     let phase1Finished = false;
     let usingLocalFile = false;
+    let localObjectUrl = null;
+
+    function syncStageRatio() {
+      const isMobile = window.innerWidth <= 768;
+      if (usingLocalFile && video.videoWidth && video.videoHeight) {
+        videoStage.style.setProperty("--stage-ratio", `${video.videoWidth} / ${video.videoHeight}`);
+      } else {
+        videoStage.style.setProperty("--stage-ratio", isMobile ? "4 / 5" : "16 / 9");
+      }
+      const rect = videoStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(320, Math.round(rect.width * dpr));
+      canvas.height = Math.max(240, Math.round(rect.height * dpr));
+    }
+
+    function cleanupAllTimers() {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (phase2RafId) cancelAnimationFrame(phase2RafId);
+      if (phase3RafId) cancelAnimationFrame(phase3RafId);
+      if (videoTimerId) clearTimeout(videoTimerId);
+      if (phase2TimerId) clearTimeout(phase2TimerId);
+      if (typingTimer) clearInterval(typingTimer);
+      rafId = phase2RafId = phase3RafId = null;
+      videoTimerId = phase2TimerId = typingTimer = null;
+    }
 
     function drawIntroFrame(w, h) {
       const g = ctx;
@@ -310,17 +368,17 @@
       borderGrad.addColorStop(0.7, "#72efdd");
       borderGrad.addColorStop(1, "#c77dff");
 
-      const pad = 24;
+      const pad = Math.max(14, Math.round(Math.min(w, h) * 0.035));
       g.strokeStyle = borderGrad;
       g.lineWidth = 2;
       g.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
 
-      const fontSize = Math.max(24, Math.round(w / 26));
+      const fontSize = Math.max(18, Math.min(Math.round(w / 24), Math.round(h / 11)));
       g.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
       g.textAlign = "center";
       g.textBaseline = "middle";
 
-      const maxWidth = w - 110;
+      const maxWidth = w - pad * 4.5;
       const words = CONFIG.introText.split(" ");
       const lines = [];
       let line = "";
@@ -335,7 +393,7 @@
       }
       if (line) lines.push(line);
 
-      const lineH = fontSize * 1.45;
+      const lineH = fontSize * 1.42;
       const startY = h / 2 - ((lines.length - 1) * lineH) / 2;
 
       g.save();
@@ -345,10 +403,10 @@
       lines.forEach((l, i) => g.fillText(l, w / 2, startY + i * lineH));
       g.restore();
 
-      const tagSize = Math.max(14, Math.round(w / 52));
+      const tagSize = Math.max(11, Math.min(Math.round(w / 46), 24));
       g.font = `${tagSize}px monospace`;
       g.fillStyle = "#72efdd";
-      g.fillText("< compiling colorful birthday wishes... />", w / 2, h - pad - 22);
+      g.fillText("< compiling colorful birthday wishes... />", w / 2, h - pad - tagSize * 1.2);
     }
 
     function advanceFromPhase1() {
@@ -357,19 +415,24 @@
       phase = "done";
       video.pause();
       iframe.src = "";
+      topBanner.style.display = "none";
       if (rafId) cancelAnimationFrame(rafId);
       if (videoTimerId) clearTimeout(videoTimerId);
+      rafId = null;
+      videoTimerId = null;
       startPhase2();
     }
 
     function startVideoStage() {
       phase = "video";
       videoStart = performance.now();
+      topBanner.style.display = "block";
+      syncStageRatio();
 
       if (usingLocalFile || CONFIG.source) {
         iframe.style.display = "none";
         canvas.style.display = "block";
-        video.src = usingLocalFile ? video.src : CONFIG.source;
+        if (!usingLocalFile) video.src = CONFIG.source;
         video.currentTime = 0;
         video.play().catch(() => {});
 
@@ -392,14 +455,15 @@
     }
 
     function startSequence() {
-      if (rafId) cancelAnimationFrame(rafId);
-      if (videoTimerId) clearTimeout(videoTimerId);
+      cleanupAllTimers();
       phase1Finished = false;
       phase = "intro";
       introStart = performance.now();
       iframe.src = "";
       iframe.style.display = "none";
+      topBanner.style.display = "none";
       canvas.style.display = "block";
+      syncStageRatio();
       showPhase("phase1");
 
       const loop = (now) => {
@@ -431,10 +495,12 @@
     });
 
     fileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+      localObjectUrl = URL.createObjectURL(file);
       usingLocalFile = true;
-      video.src = URL.createObjectURL(file);
+      video.src = localObjectUrl;
       video.onloadedmetadata = () => startSequence();
     });
 
@@ -442,6 +508,10 @@
 
     // ==================== PHASE 2: HEART TREE ====================
     function startPhase2() {
+      if (phase2RafId) cancelAnimationFrame(phase2RafId);
+      if (phase2TimerId) clearTimeout(phase2TimerId);
+      if (typingTimer) clearInterval(typingTimer);
+
       showPhase("phase2");
 
       const c2 = document.getElementById("c2");
@@ -465,17 +535,9 @@
         "#64dfdf", "#c77dff", "#ffca3a", "#f72585"
       ];
 
-      let W, H, groundY, typingTimer = null, typingStarted = false;
+      let W = 0, H = 0, groundY = 0, typingStarted = false;
       const startTime = performance.now();
       const branches = [], leaves = [];
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        c2.width = W * dpr; c2.height = H * dpr;
-        ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-        groundY = H * 0.88;
-      }
 
       function drawHeart(x, y, size, color, rot = 0, alpha = 1) {
         ctx2.save(); ctx2.translate(x, y); ctx2.rotate(rot); ctx2.scale(size, size);
@@ -517,6 +579,16 @@
         }
       }
 
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        c2.width = Math.max(1, Math.round(W * dpr));
+        c2.height = Math.max(1, Math.round(H * dpr));
+        ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        groundY = H * 0.88;
+        buildTreeData();
+      }
+
       function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
       function frame(now) {
@@ -527,8 +599,9 @@
         ctx2.lineWidth = 2;
         ctx2.beginPath(); ctx2.moveTo(W * 0.05, groundY); ctx2.lineTo(W * 0.95, groundY); ctx2.stroke();
 
-        let treeX = W * 0.5;
-        if (elapsed > 4.2) {
+        const isMobile = W <= 768;
+        let treeX = isMobile ? W * 0.5 : W * 0.5;
+        if (elapsed > 4.2 && !isMobile) {
           const shiftP = Math.min(1, (elapsed - 4.2) / 1.4);
           treeX = W * (0.5 + 0.22 * easeInOut(shiftP));
         }
@@ -557,39 +630,39 @@
           let i = 0;
           typingTimer = setInterval(() => {
             typedEl.textContent = fullText.slice(0, i++);
-            if (i > fullText.length) clearInterval(typingTimer);
+            if (i > fullText.length) {
+              clearInterval(typingTimer);
+              typingTimer = null;
+            }
           }, 65);
         }
         if (elapsed >= MASTER_CONFIG.phase2DurationSec) {
-          clearInterval(typingTimer);
+          if (typingTimer) clearInterval(typingTimer);
+          typingTimer = null;
           startPhase3();
           return;
         }
-        requestAnimationFrame(frame);
+        phase2RafId = requestAnimationFrame(frame);
       }
 
-      resize(); buildTreeData();
-      requestAnimationFrame(frame);
+      const onResize2 = () => {
+        if (document.getElementById("phase2").classList.contains("active")) resize();
+      };
+      window.addEventListener("resize", onResize2, { passive: true });
+
+      resize();
+      phase2RafId = requestAnimationFrame(frame);
     }
 
     // ==================== PHASE 3 (LAST PHASE): BALLOONS & FIREBALLS ====================
+    let phase3Initialized = false;
     function startPhase3() {
+      if (phase3RafId) cancelAnimationFrame(phase3RafId);
       showPhase("phase3");
 
       const c3 = document.getElementById("c3");
       const ctx3 = c3.getContext("2d");
       let W = 0, H = 0;
-
-      function resize3() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        c3.width = W * dpr;
-        c3.height = H * dpr;
-        ctx3.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize3();
-      window.addEventListener("resize", resize3);
 
       const balloonColors = [
         "#ff4d6d", "#ffd166", "#72efdd", "#c77dff",
@@ -600,26 +673,46 @@
         "#3a86ff", "#72efdd", "#ffd166", "#ff595e"
       ];
 
-      const balloons = Array.from({ length: 24 }, () => createBalloon(true));
-
       function createBalloon(randomY = false) {
-        const r = 18 + Math.random() * 18;
+        const baseScale = Math.max(0.65, Math.min(1.15, W / 900));
+        const r = (16 + Math.random() * 16) * baseScale;
         return {
-          x: Math.random() * W,
-          y: randomY ? Math.random() * H : H + r + 40 + Math.random() * 120,
+          x: Math.random() * Math.max(1, W),
+          y: randomY ? Math.random() * Math.max(1, H) : H + r + 40 + Math.random() * 120,
           r,
           color: balloonColors[Math.floor(Math.random() * balloonColors.length)],
           speedY: 0.75 + Math.random() * 1.15,
-          swayAmp: 12 + Math.random() * 20,
+          swayAmp: 10 + Math.random() * 18,
           swaySpeed: 0.0012 + Math.random() * 0.0015,
           phase: Math.random() * Math.PI * 2,
-          stringLen: 36 + Math.random() * 24,
+          stringLen: (32 + Math.random() * 22) * baseScale,
         };
       }
 
+      const balloonCount = window.innerWidth <= 768 ? 16 : 24;
+      let balloons = [];
       const rockets = [];
       const sparks = [];
       let lastLaunch = 0;
+
+      function resize3() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        c3.width = Math.max(1, Math.round(W * dpr));
+        c3.height = Math.max(1, Math.round(H * dpr));
+        ctx3.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!balloons.length) {
+          balloons = Array.from({ length: balloonCount }, () => createBalloon(true));
+        }
+      }
+      resize3();
+      if (!phase3Initialized) {
+        phase3Initialized = true;
+        window.addEventListener("resize", () => {
+          if (document.getElementById("phase3").classList.contains("active")) resize3();
+        }, { passive: true });
+      }
 
       function launchFireball() {
         rockets.push({
@@ -634,7 +727,7 @@
       }
 
       function explode(x, y, baseColor) {
-        const count = 48 + Math.floor(Math.random() * 34);
+        const count = (window.innerWidth <= 768 ? 32 : 48) + Math.floor(Math.random() * 26);
         for (let i = 0; i < count; i++) {
           const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
           const speed = 1.6 + Math.random() * 5.2;
@@ -767,15 +860,22 @@
           ctx3.restore();
         }
 
-        requestAnimationFrame(animate3);
+        phase3RafId = requestAnimationFrame(animate3);
       }
 
       launchFireball();
       launchFireball();
-      requestAnimationFrame(animate3);
+      phase3RafId = requestAnimationFrame(animate3);
     }
 
-    // ==================== AUTO-START ON DEPLOY ====================
+    // ==================== AUTO-START & AUTO-SCREEN SYNC ====================
+    window.addEventListener("resize", () => {
+      if (document.getElementById("phase1").classList.contains("active")) {
+        syncStageRatio();
+        if (phase === "intro") drawIntroFrame(canvas.width, canvas.height);
+      }
+    }, { passive: true });
+
     window.addEventListener("DOMContentLoaded", () => {
       startSequence();
     });
