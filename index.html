@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — Colorful Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #1f1428 0%, #09080f 65%, #050508 100%);
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    /* Start Gate */
+    #start-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(circle at center, rgba(255, 117, 143, 0.22), rgba(8, 8, 12, 0.96));
+      backdrop-filter: blur(8px);
+      transition: opacity 0.7s ease;
+    }
+    #start-gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #start-btn {
+      padding: 14px 34px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #140b18;
+      background: linear-gradient(135deg, #ffd166, #ff758f, #72efdd);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(255, 117, 143, 0.55);
+    }
+
+    /* Phases */
+    .phase {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      place-items: center;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .phase.active {
+      display: grid;
+      opacity: 1;
+    }
+
+    /* Phase 1: Dot-Matrix Video */
+    #phase1 {
+      background: radial-gradient(circle at center, #1b1326 0%, #08080b 80%);
+    }
+    .controls {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      background: rgba(25, 18, 36, 0.88);
+      color: #ffe8b3;
+      border: 1px solid rgba(255, 182, 38, 0.55);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(255, 182, 38, 0.22); }
+    #canvas {
+      display: block;
+      width: min(94vw, 1440px);
+      height: auto;
+      max-height: 88vh;
+      object-fit: contain;
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 182, 38, 0.16);
+      border: 1px solid rgba(255, 220, 160, 0.12);
+      border-radius: 12px;
+      background: #08080b;
+    }
+    video { display: none; }
+    input[type="file"] { display: none; }
+
+    /* Phase 2: Heart Tree */
+    #phase2 {
+      background: radial-gradient(circle at 70% 50%, #241024 0%, #07050c 75%);
+      font-family: "Courier New", Courier, monospace;
+    }
+    #c2 {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #message-box {
+      position: fixed;
+      left: 7%;
+      top: 18%;
+      width: min(38vw, 420px);
+      font-size: clamp(15px, 1.8vw, 22px);
+      line-height: 1.75;
+      color: #fff0f6;
+      text-shadow: 0 0 14px rgba(255, 105, 180, 0.65);
+      white-space: pre-wrap;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .cursor {
+      display: inline-block;
+      width: 0.55ch;
+      animation: blink 0.8s steps(1) infinite;
+    }
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Phase 3: Particle Vortex Reveal */
+    #phase3 {
+      background: radial-gradient(circle at center, #1a1026 0%, #070608 80%);
+    }
+    #c3 {
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 10px;
+      box-shadow: 0 0 45px rgba(114, 239, 221, 0.18);
+    }
+
+    /* Phase 4: Family & Success Wish */
+    #phase4 {
+      background: radial-gradient(circle at center, #2a1429 0%, #0b0814 78%);
+      padding: 24px;
+      text-align: center;
+    }
+    .wish-card {
+      max-width: 720px;
+      padding: 42px 34px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(255, 117, 143, 0.14), rgba(114, 239, 221, 0.08), rgba(16, 12, 26, 0.9));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      box-shadow: 0 0 60px rgba(255, 117, 143, 0.25);
+    }
+    .wish-card h1 {
+      font-size: clamp(28px, 4.5vw, 46px);
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, #ff758f, #ffd166, #72efdd, #c77dff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .wish-card p {
+      font-size: clamp(18px, 2.3vw, 24px);
+      line-height: 1.85;
+      color: #fff5f8;
+    }
+
+    /* Phase 5: Colorful Hindi Finale */
+    #phase5 {
+      background: radial-gradient(circle at 25% 20%, rgba(255, 117, 143, 0.28), transparent 45%),
+                  radial-gradient(circle at 80% 75%, rgba(114, 239, 221, 0.24), transparent 50%),
+                  linear-gradient(135deg, #160c24 0%, #0d1226 55%, #1d0e22 100%);
+      padding: 24px;
+      text-align: center;
+    }
+    .finale-card {
+      max-width: 760px;
+      padding: 46px 36px;
+      border-radius: 26px;
+      background: rgba(15, 12, 28, 0.78);
+      border: 1.5px solid rgba(255, 209, 102, 0.55);
+      box-shadow: 0 0 70px rgba(199, 125, 255, 0.28), 0 0 40px rgba(255, 209, 102, 0.18);
+    }
+    .finale-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      color: #120d1d;
+      background: linear-gradient(90deg, #ffd166, #ff8fab, #72efdd);
+      font-weight: 700;
+    }
+    .finale-title {
+      font-size: clamp(30px, 4.8vw, 48px);
+      line-height: 1.3;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #ffd166, #ff758f, #72efdd, #ffd166);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .finale-quote {
+      font-size: clamp(19px, 2.5vw, 27px);
+      line-height: 1.9;
+      color: #fff8e7;
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <!-- Start Gate for Audio + Video -->
+  <div id="start-gate">
+    <div style="font-size: 16px; color: #ffe8b3;">✨ Har Phase Ke Saath Alag Song &amp; Colorful Surprise ✨</div>
+    <button id="start-btn" type="button">Start Birthday Journey 🎉</button>
+  </div>
+
+  <!-- Audio Tracks -->
+  <audio id="song1" src="song1.mp3" preload="auto" loop></audio>
+  <audio id="song2" src="song2.mp3" preload="auto" loop></audio>
+  <audio id="song3" src="song3.mp3" preload="auto" loop></audio>
+
+  <!-- PHASE 1: Dot-Matrix Video -->
+  <section id="phase1" class="phase">
+    <div class="controls">
+      <label class="btn" for="fileInput">Choose Video</label>
+      <input id="fileInput" type="file" accept="video/*" />
+      <button class="btn" id="restartBtn" type="button">Restart</button>
+    </div>
+    <canvas id="canvas" width="640" height="360"></canvas>
+    <video id="video" playsinline muted></video>
+  </section>
+
+  <!-- PHASE 2: Heart Tree -->
+  <section id="phase2" class="phase">
+    <canvas id="c2"></canvas>
+    <div id="message-box"><span id="typed"></span><span class="cursor">_</span></div>
+  </section>
+
+  <!-- PHASE 3: Particle Vortex Reveal -->
+  <section id="phase3" class="phase">
+    <canvas id="c3"></canvas>
+  </section>
+
+  <!-- PHASE 4: Family & Success Wish -->
+  <section id="phase4" class="phase">
+    <div class="wish-card">
+      <h1>Happy Birthday 🎂✨</h1>
+      <p>
+        अपनी लाइफ़ के अंदर खुश रहो, हैप्पी बर्थडे।<br />
+        भगवान तुम्हारे हर दिन को और खूबसूरत बनाए,<br />
+        तुम्हारी फ़ैमिली हमेशा तुम्हारा साथ दे,<br />
+        और तुम एक बेहद सक्सेसफ़ुल व शानदार ज़िंदगी एन्जॉय करो। 🌸💫
+      </p>
+    </div>
+  </section>
+
+  <!-- PHASE 5: Colorful Hindi Finale -->
+  <section id="phase5" class="phase">
+    <div class="finale-card">
+      <div class="finale-badge">🌈 Kaynat Ki Sabse Pyari Dua</div>
+      <div class="finale-title">जन्मदिन की ढेरों शुभकामनाएँ ✨</div>
+      <p class="finale-quote">
+        अपनी ज़िंदगी के हर पल में खुलकर एन्जॉय करो,<br />
+        तुम्हारा हर दिन शुभ, उजला और मुस्कानों से भरा रहे।<br />
+        इस पूरी कायनात में तुम्हारा आज का दिन और आने वाला कल<br />
+        बेहद ख़ूबसूरत, रंगीन और यादगार हो। 💖🌈🦋
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const MASTER_CONFIG = {
+      phase1Image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4srg9JoTJ3GQ-CwdN1pYFpNHUC_SOhfKe2kGzxbICrA&s=10",
+      phase2DurationSec: 18.0,
+      phase3DurationSec: 12.0,
+      phase4DurationSec: 8.0,
+      // Phase 1 exact parameters
+      source: "rrb.mp4",
+      introText: "When a developer wishes happy birthday to her mahila Mitra",
+      introSeconds: 5.0,
+      minVideoSeconds: 15.0,
+      message: "Happy Birthday\nSathvika",
+      cellSize: 6,
+      dotScale: 0.72,
+      contrast: 1.2,
+      brightnessBias: 2.0,
+      realBlend: 0.38,
+      smoothAlpha: 0.72,
+      tintRgb: [255, 182, 38],
+      bgRgb: [11, 8, 8],
+    };
+
+    const songs = {
+      1: document.getElementById("song1"),
+      2: document.getElementById("song2"),
+      3: document.getElementById("song3"),
+    };
+
+    function playSong(phaseNum) {
+      Object.entries(songs).forEach(([k, audio]) => {
+        if (Number(k) !== phaseNum) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      });
+      const target = songs[phaseNum];
+      if (target) {
+        target.currentTime = 0;
+        target.play().catch(() => {});
+      }
+    }
+
+    function showPhase(id) {
+      document.querySelectorAll(".phase").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    // ==================== PHASE 1: DOT-MATRIX VIDEO ====================
+    const CONFIG = MASTER_CONFIG;
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const video = document.getElementById("video");
+    const fileInput = document.getElementById("fileInput");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let phase = "idle";
+    let rafId = null;
+    let introStart = 0;
+    let videoStart = 0;
+    let prevCells = null;
+    let bannerCanvas = null;
+    let bannerHeight = 0;
+    let offVideo = document.createElement("canvas");
+    let offVideoCtx = offVideo.getContext("2d", { willReadFrequently: true });
+    let softCanvas = document.createElement("canvas");
+    let softCtx = softCanvas.getContext("2d");
+    let phase1Finished = false;
+
+    function drawIntroFrame(w, h) {
+      const introCanvas = document.createElement("canvas");
+      introCanvas.width = w;
+      introCanvas.height = h;
+      const g = introCanvas.getContext("2d");
+
+      const accent = `rgb(${CONFIG.tintRgb[0]}, ${CONFIG.tintRgb[1]}, ${CONFIG.tintRgb[2]})`;
+      g.fillStyle = "rgb(15, 10, 10)";
+      g.fillRect(0, 0, w, h);
+
+      g.fillStyle = "rgb(38, 28, 28)";
+      const step = 24;
+      for (let y = step / 2; y < h; y += step) {
+        for (let x = step / 2; x < w; x += step) {
+          g.beginPath();
+          g.arc(x, y, 1, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+
+      const pad = 22;
+      g.strokeStyle = "rgb(70, 55, 55)";
+      g.lineWidth = 1;
+      g.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+      g.strokeStyle = accent;
+      g.strokeRect(pad + 6, pad + 6, w - (pad + 6) * 2, h - (pad + 6) * 2);
+
+      const fontSize = Math.max(22, Math.round(w / 24));
+      g.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+
+      const maxWidth = w - 90;
+      const words = CONFIG.introText.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (g.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      const lineH = fontSize * 1.45;
+      const startY = h / 2 - ((lines.length - 1) * lineH) / 2;
+
+      g.save();
+      g.shadowColor = accent;
+      g.shadowBlur = 18;
+      g.fillStyle = accent;
+      lines.forEach((l, i) => g.fillText(l, w / 2, startY + i * lineH));
+      g.restore();
+
+      g.fillStyle = "rgb(228, 248, 255)";
+      lines.forEach((l, i) => g.fillText(l, w / 2, startY + i * lineH));
+
+      const tagSize = Math.max(12, Math.round(w / 46));
+      g.font = `${tagSize}px monospace`;
+      g.fillStyle = accent;
+      g.fillText("< compiling birthday wishes... />", w / 2, h - pad - 18);
+
+      return introCanvas;
+    }
+
+    function buildDotMatrixBanner(text, width, height, pitch = 5) {
+      const raw = document.createElement("canvas");
+      raw.width = width;
+      raw.height = height;
+      const rg = raw.getContext("2d", { willReadFrequently: true });
+
+      const lines = text.split("\n");
+      let fontSize = Math.max(26, Math.min(64, Math.floor(width / 10)));
+      const fontFamily = "Arial, Helvetica, sans-serif";
+
+      while (fontSize > 16) {
+        rg.font = `700 ${fontSize}px ${fontFamily}`;
+        const maxW = Math.max(...lines.map((l) => rg.measureText(l).width));
+        if (maxW <= width - 36) break;
+        fontSize -= 2;
+      }
+
+      rg.fillStyle = "#fff";
+      rg.textAlign = "center";
+      rg.textBaseline = "middle";
+      const lineH = fontSize * 1.2;
+      const startY = height / 2 - ((lines.length - 1) * lineH) / 2;
+      lines.forEach((l, i) => rg.fillText(l, width / 2, startY + i * lineH));
+
+      const data = rg.getImageData(0, 0, width, height).data;
+      const gridW = Math.floor(width / pitch);
+      const gridH = Math.floor(height / pitch);
+
+      const dotLayer = document.createElement("canvas");
+      dotLayer.width = width;
+      dotLayer.height = height;
+      const dg = dotLayer.getContext("2d");
+
+      const [tr, tg, tb] = CONFIG.tintRgb;
+      const dotR = pitch * 0.36;
+
+      for (let gy = 0; gy < gridH; gy++) {
+        for (let gx = 0; gx < gridW; gx++) {
+          let sum = 0;
+          for (let py = 0; py < pitch; py++) {
+            for (let px = 0; px < pitch; px++) {
+              const idx = ((gy * pitch + py) * width + (gx * pitch + px)) * 4;
+              sum += data[idx];
+            }
+          }
+          const avg = sum / (pitch * pitch * 255);
+          if (avg > 0.14) {
+            const strength = Math.min(1, avg * 1.35);
+            const r = Math.max(1.0, dotR * (0.7 + 0.3 * strength));
+            const cx = gx * pitch + pitch / 2;
+            const cy = gy * pitch + pitch / 2;
+
+            const grad = dg.createRadialGradient(cx, cy, 0, cx, cy, r * 1.2);
+            grad.addColorStop(0, `rgba(240, 252, 255, ${strength})`);
+            grad.addColorStop(0.55, `rgba(${tr}, ${tg}, ${tb}, ${strength * 0.9})`);
+            grad.addColorStop(1, `rgba(${tr}, ${tg}, ${tb}, 0)`);
+
+            dg.fillStyle = grad;
+            dg.beginPath();
+            dg.arc(cx, cy, r * 1.2, 0, Math.PI * 2);
+            dg.fill();
+          }
+        }
+      }
+
+      const out = document.createElement("canvas");
+      out.width = width;
+      out.height = height;
+      const og = out.getContext("2d");
+      og.save();
+      og.filter = "blur(8px)";
+      og.globalAlpha = 0.65;
+      og.drawImage(dotLayer, 0, 0);
+      og.restore();
+      og.drawImage(dotLayer, 0, 0);
+
+      return out;
+    }
+
+    function setupVideoDimensions() {
+      const srcW = video.videoWidth || 640;
+      const srcH = video.videoHeight || 360;
+      // Keep enough source detail for a sharp desktop presentation while
+      // avoiding oversized frame buffers on very large source videos.
+      const targetW = Math.min(srcW, 1440);
+      const scale = targetW / Math.max(1, srcW);
+      const targetH = Math.max(1, Math.round(srcH * scale));
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      offVideo.width = targetW;
+      offVideo.height = targetH;
+      softCanvas.width = targetW;
+      softCanvas.height = targetH;
+
+      bannerHeight = Math.max(104, Math.min(Math.floor(targetH / 3), 164));
+      const pitch = targetW >= 480 ? 5 : 4;
+      bannerCanvas = buildDotMatrixBanner(CONFIG.message, targetW, bannerHeight, pitch);
+
+      prevCells = null;
+    }
+
+    function renderDotMatrixVideoFrame() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cell = CONFIG.cellSize;
+      const gridW = Math.floor(w / cell);
+      const gridH = Math.floor(h / cell);
+      const maxR = (cell * 0.5) * CONFIG.dotScale;
+
+      offVideoCtx.drawImage(video, 0, 0, w, h);
+      const frameData = offVideoCtx.getImageData(0, 0, w, h).data;
+
+      const [br, bg, bb] = CONFIG.bgRgb;
+      ctx.fillStyle = `rgb(${br}, ${bg}, ${bb})`;
+      ctx.fillRect(0, 0, w, h);
+
+      if (CONFIG.realBlend > 0) {
+        softCtx.filter = "blur(1.5px)";
+        softCtx.drawImage(video, 0, 0, w, h);
+        softCtx.filter = "none";
+        ctx.save();
+        ctx.globalAlpha = CONFIG.realBlend * 0.65;
+        ctx.drawImage(softCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      const currentCells = new Float32Array(gridW * gridH);
+      const [tr, tg, tb] = CONFIG.tintRgb;
+
+      for (let gy = 0; gy < gridH; gy++) {
+        for (let gx = 0; gx < gridW; gx++) {
+          let sum = 0;
+          const y0 = gy * cell;
+          const x0 = gx * cell;
+          for (let py = 0; py < cell; py++) {
+            for (let px = 0; px < cell; px++) {
+              const i = ((y0 + py) * w + (x0 + px)) * 4;
+              const gray = 0.299 * frameData[i] + 0.587 * frameData[i + 1] + 0.114 * frameData[i + 2];
+              const adj = Math.min(255, Math.max(0, (gray - 128) * CONFIG.contrast + 128 + CONFIG.brightnessBias));
+              sum += adj;
+            }
+          }
+          let val = sum / (cell * cell * 255);
+          const idx = gy * gridW + gx;
+          if (prevCells) {
+            val = CONFIG.smoothAlpha * val + (1 - CONFIG.smoothAlpha) * prevCells[idx];
+          }
+          currentCells[idx] = val;
+
+          const intensity = Math.min(1, val * 1.25);
+          if (intensity > 0.03) {
+            const cx = x0 + cell / 2;
+            const cy = y0 + cell / 2;
+            const r = Math.max(0.8, maxR * Math.pow(intensity, 0.55));
+            ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${intensity})`;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      prevCells = currentCells;
+
+      ctx.fillStyle = "rgba(8, 8, 11, 0.75)";
+      ctx.fillRect(0, 0, w, bannerHeight);
+      if (bannerCanvas) {
+        ctx.drawImage(bannerCanvas, 0, 0);
+      }
+    }
+
+    function advanceFromPhase1() {
+      if (phase1Finished) return;
+      phase1Finished = true;
+      phase = "done";
+      video.pause();
+      if (rafId) cancelAnimationFrame(rafId);
+      startPhase2();
+    }
+
+    function startSequence() {
+      if (rafId) cancelAnimationFrame(rafId);
+      phase1Finished = false;
+      phase = "intro";
+      introStart = performance.now();
+      showPhase("phase1");
+      playSong(1);
+
+      const srcW = video.videoWidth || 640;
+      const srcH = video.videoHeight || 360;
+      const w = Math.min(srcW, 1440);
+      const h = Math.max(1, Math.round((srcH / srcW) * w));
+      canvas.width = w;
+      canvas.height = h;
+      const introImg = drawIntroFrame(w, h);
+
+      const loop = (now) => {
+        if (phase === "intro") {
+          ctx.drawImage(introImg, 0, 0);
+          if ((now - introStart) / 1000 >= CONFIG.introSeconds) {
+            setupVideoDimensions();
+            phase = "video";
+            videoStart = now;
+            video.currentTime = 0;
+            video.play().catch(() => {});
+          }
+          rafId = requestAnimationFrame(loop);
+          return;
+        }
+        if (phase === "video") {
+          renderDotMatrixVideoFrame();
+          if ((now - videoStart) / 1000 >= CONFIG.minVideoSeconds) {
+            advanceFromPhase1();
+            return;
+          }
+          rafId = requestAnimationFrame(loop);
+        }
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+
+    video.addEventListener("ended", () => {
+      const elapsed = (performance.now() - videoStart) / 1000;
+      if (elapsed < CONFIG.minVideoSeconds) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        advanceFromPhase1();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "q") {
+        advanceFromPhase1();
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      video.src = URL.createObjectURL(file);
+      video.onloadedmetadata = () => startSequence();
+    });
+
+    restartBtn.addEventListener("click", () => startSequence());
+
+    // ==================== PHASE 2: HEART TREE ====================
+    function startPhase2() {
+      showPhase("phase2");
+      playSong(2);
+
+      const c2 = document.getElementById("c2");
+      const ctx2 = c2.getContext("2d");
+      const typedEl = document.getElementById("typed");
+      typedEl.textContent = "";
+
+      const lines = [
+        "Hey you 💞",
+        "Happy Birthday 🎈",
+        "May God bless you 🍀",
+        "And give u many happiness 💕",
+        "Just saying... you're pretty awesome ✨",
+        "Sending good vibes and maybe a wink 😉",
+        "Hope u have a great day today ❤️😘"
+      ];
+      const fullText = lines.join("\n");
+      const colors = [
+        "#ff4d6d", "#ff758f", "#ff8fa3", "#ffb3c1",
+        "#ffd166", "#ff9f1c", "#f15bb5", "#72efdd",
+        "#64dfdf", "#c77dff", "#ffca3a", "#f72585"
+      ];
+
+      let W, H, groundY, typingTimer = null, typingStarted = false;
+      const startTime = performance.now();
+      const branches = [], leaves = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        c2.width = W * dpr; c2.height = H * dpr;
+        ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        groundY = H * 0.88;
+      }
+
+      function drawHeart(x, y, size, color, rot = 0, alpha = 1) {
+        ctx2.save(); ctx2.translate(x, y); ctx2.rotate(rot); ctx2.scale(size, size);
+        ctx2.globalAlpha = alpha; ctx2.fillStyle = color;
+        ctx2.beginPath();
+        ctx2.moveTo(0, -0.35);
+        ctx2.bezierCurveTo(-0.5, -0.9, -1.2, -0.1, 0, 0.8);
+        ctx2.bezierCurveTo(1.2, -0.1, 0.5, -0.9, 0, -0.35);
+        ctx2.fill(); ctx2.restore();
+      }
+
+      function buildTreeData() {
+        branches.length = 0; leaves.length = 0;
+        function addBranch(x, y, len, angle, width, depth, delay) {
+          const ex = x + Math.sin(angle) * len;
+          const ey = y - Math.cos(angle) * len;
+          branches.push({ x, y, ex, ey, width, delay, dur: 0.45 });
+          if (depth <= 0) return;
+          const nextLen = len * (0.68 + Math.random() * 0.1);
+          addBranch(ex, ey, nextLen, angle - (0.35 + Math.random() * 0.25), width * 0.65, depth - 1, delay + 0.28);
+          addBranch(ex, ey, nextLen, angle + (0.35 + Math.random() * 0.25), width * 0.65, depth - 1, delay + 0.28);
+        }
+        const scale = Math.min(W, H) / 720;
+        addBranch(0, 0, 125 * scale, 0.04, 22 * scale, 4, 0.0);
+        const canopyCenterY = -285 * scale;
+        const heartScale = 12.8 * scale;
+        for (let i = 0; i < 650; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random());
+          const hx = 16 * Math.pow(Math.sin(t), 3) * r * heartScale;
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r * heartScale;
+          leaves.push({
+            x: hx, y: canopyCenterY + hy,
+            size: (7 + Math.random() * 9) * scale,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: (Math.random() - 0.5) * 0.9,
+            delay: 1.5 + Math.random() * 1.9
+          });
+        }
+      }
+
+      function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+      function frame(now) {
+        const elapsed = (now - startTime) / 1000;
+        ctx2.fillStyle = "rgba(8, 5, 14, 0.92)";
+        ctx2.fillRect(0, 0, W, H);
+        ctx2.strokeStyle = "rgba(255, 220, 235, 0.65)";
+        ctx2.lineWidth = 2;
+        ctx2.beginPath(); ctx2.moveTo(W * 0.05, groundY); ctx2.lineTo(W * 0.95, groundY); ctx2.stroke();
+
+        let treeX = W * 0.5;
+        if (elapsed > 4.2) {
+          const shiftP = Math.min(1, (elapsed - 4.2) / 1.4);
+          treeX = W * (0.5 + 0.22 * easeInOut(shiftP));
+        }
+        if (elapsed < 1.15) {
+          const p = Math.min(1, elapsed / 1.1);
+          drawHeart(treeX, H * 0.48 + (groundY - H * 0.48) * (p * p), 14, "#ff99b8", 0, 1);
+        }
+        const treeTime = elapsed - 1.0;
+        if (treeTime > 0) {
+          ctx2.save(); ctx2.translate(treeX, groundY); ctx2.lineCap = "round"; ctx2.strokeStyle = "#ffd6e4";
+          for (const b of branches) {
+            const p = Math.min(1, Math.max(0, (treeTime - b.delay) / b.dur));
+            if (p <= 0) continue;
+            ctx2.lineWidth = b.width; ctx2.beginPath();
+            ctx2.moveTo(b.x, b.y); ctx2.lineTo(b.x + (b.ex - b.x) * p, b.y + (b.ey - b.y) * p); ctx2.stroke();
+          }
+          for (const l of leaves) {
+            const p = Math.min(1, Math.max(0, (treeTime - l.delay) / 0.45));
+            if (p <= 0) continue;
+            drawHeart(l.x, l.y, l.size * p, l.color, l.rot, p);
+          }
+          ctx2.restore();
+        }
+        if (elapsed > 5.4 && !typingStarted) {
+          typingStarted = true;
+          let i = 0;
+          typingTimer = setInterval(() => {
+            typedEl.textContent = fullText.slice(0, i++);
+            if (i > fullText.length) clearInterval(typingTimer);
+          }, 65);
+        }
+        if (elapsed >= MASTER_CONFIG.phase2DurationSec) {
+          clearInterval(typingTimer);
+          startPhase3();
+          return;
+        }
+        requestAnimationFrame(frame);
+      }
+
+      resize(); buildTreeData();
+      requestAnimationFrame(frame);
+    }
+
+    // ==================== PHASE 3: PARTICLE VORTEX ====================
+    function startPhase3() {
+      showPhase("phase3");
+      playSong(3);
+
+      const c3 = document.getElementById("c3");
+      const ctx3 = c3.getContext("2d");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = MASTER_CONFIG.phase1Image;
+
+      const COUNT = 4500;
+      let particles = [], start = performance.now();
+
+      img.onload = () => {
+        c3.width = 600; c3.height = 750;
+        const off = document.createElement("canvas");
+        off.width = 150; off.height = 188;
+        const octx = off.getContext("2d");
+        octx.drawImage(img, 0, 0, off.width, off.height);
+        const data = octx.getImageData(0, 0, off.width, off.height).data;
+        const sampled = [];
+        for (let y = 0; y < off.height; y += 2) {
+          for (let x = 0; x < off.width; x += 2) {
+            const i = (y * off.width + x) * 4;
+            if (data[i + 3] > 40) {
+              sampled.push({
+                tx: (x / off.width) * c3.width,
+                ty: (y / off.height) * c3.height,
+                color: `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`
+              });
+            }
+          }
+        }
+        particles = Array.from({ length: COUNT }, (_, i) => {
+          const s = sampled[i % sampled.length];
+          const angle = Math.random() * Math.PI * 2;
+          const radius = Math.hypot(c3.width, c3.height) * (0.4 + Math.random() * 0.5);
+          return {
+            x: c3.width / 2 + Math.cos(angle) * radius,
+            y: c3.height / 2 + Math.sin(angle) * radius,
+            tx: s.tx, ty: s.ty, color: s.color,
+            size: 1 + Math.random() * 1.8,
+            driftX: (Math.random() - 0.5) * 0.35,
+            driftY: -0.2 - Math.random() * 0.5
+          };
+        });
+        requestAnimationFrame(loop);
+      };
+
+      img.onerror = () => setTimeout(startPhase4, 1000);
+
+      function loop(now) {
+        const t = (now - start) / 1000;
+        ctx3.fillStyle = "rgba(7, 6, 8, 0.22)";
+        ctx3.fillRect(0, 0, c3.width, c3.height);
+
+        const cx = c3.width / 2, cy = c3.height / 2;
+        const pull = Math.min(1, Math.max(0, (t - 1.5) / 6.5));
+        for (const p of particles) {
+          const dx = cx - p.x, dy = cy - p.y;
+          const swirl = 0.045 * (1 - pull * 0.75);
+          p.x += (dx * swirl - dy * swirl) * 0.08 + (p.tx - p.x) * (0.015 + pull * 0.14);
+          p.y += (dy * swirl + dx * swirl) * 0.08 + (p.ty - p.y) * (0.015 + pull * 0.14);
+          if (t > 9.5) { p.x += p.driftX; p.y += p.driftY; }
+          ctx3.fillStyle = p.color;
+          ctx3.fillRect(p.x, p.y, p.size, p.size);
+        }
+        if (t > 8.2) {
+          ctx3.save(); ctx3.globalAlpha = Math.min(1, (t - 8.2) / 2.2) * 0.92;
+          ctx3.drawImage(img, 0, 0, c3.width, c3.height); ctx3.restore();
+        }
+        if (t > 8.0 && t < 9.2) {
+          const flash = 1 - Math.abs((t - 8.6) / 0.6);
+          ctx3.fillStyle = `rgba(255,255,255,${Math.max(0, flash) * 0.85})`;
+          ctx3.fillRect(0, 0, c3.width, c3.height);
+        }
+        if (t >= MASTER_CONFIG.phase3DurationSec) {
+          startPhase4();
+          return;
+        }
+        requestAnimationFrame(loop);
+      }
+    }
+
+    // ==================== PHASE 4 & 5 ====================
+    function startPhase4() {
+      showPhase("phase4");
+      setTimeout(startPhase5, MASTER_CONFIG.phase4DurationSec * 1000);
+    }
+
+    function startPhase5() {
+      showPhase("phase5");
+    }
+
+    document.getElementById("start-btn").addEventListener("click", () => {
+      document.getElementById("start-gate").classList.add("hidden");
+      video.src = CONFIG.source;
+      startSequence();
+    });
+  </script>
+</body>
+</html>
