@@ -46,6 +46,18 @@
       cursor: pointer;
       box-shadow: 0 0 30px rgba(255, 117, 143, 0.55);
     }
+    .video-url {
+      width: min(520px, 84vw);
+      padding: 12px 16px;
+      color: #fff7e8;
+      background: rgba(14, 10, 20, 0.9);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 10px;
+      outline: none;
+      font: inherit;
+    }
+    .video-url:focus { border-color: #ffd166; box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.14); }
+    #video-status { min-height: 1.2em; color: #ffd9a0; font-size: 13px; text-align: center; }
 
     /* Phases */
     .phase {
@@ -75,6 +87,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
+      max-width: calc(100vw - 24px);
     }
     .btn {
       background: rgba(25, 18, 36, 0.88);
@@ -96,6 +109,15 @@
       border: 1px solid rgba(255, 220, 160, 0.12);
       border-radius: 12px;
       background: #08080b;
+    }
+    #streamable-player {
+      display: none;
+      width: min(94vw, 1280px);
+      height: min(78vh, 720px);
+      border: 1px solid rgba(255, 220, 160, 0.18);
+      border-radius: 12px;
+      background: #08080b;
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 182, 38, 0.16);
     }
     video { display: none; }
     input[type="file"] { display: none; }
@@ -220,6 +242,8 @@
   <!-- Start Gate for Audio + Video -->
   <div id="start-gate">
     <div style="font-size: 16px; color: #ffe8b3;">✨ Har Phase Ke Saath Alag Song &amp; Colorful Surprise ✨</div>
+    <input id="start-video-url" class="video-url" type="url" inputmode="url" autocomplete="url" value="https://streamable.com/tm5mmv" placeholder="Paste a direct video link (MP4 / WebM)" aria-label="Video link" />
+    <div id="video-status" role="status" aria-live="polite">Direct video file links work best. Some hosts block playback in browsers.</div>
     <button id="start-btn" type="button">Start Birthday Journey 🎉</button>
   </div>
 
@@ -231,12 +255,14 @@
   <!-- PHASE 1: Dot-Matrix Video -->
   <section id="phase1" class="phase">
     <div class="controls">
-      <label class="btn" for="fileInput">Choose Video</label>
-      <input id="fileInput" type="file" accept="video/*" />
+      <input id="phase-video-url" class="video-url" type="url" inputmode="url" autocomplete="url" value="https://streamable.com/tm5mmv" placeholder="Paste direct video link" aria-label="Video link" />
+      <button class="btn" id="loadVideoBtn" type="button">Load link</button>
       <button class="btn" id="restartBtn" type="button">Restart</button>
+      <span id="phase-video-status" aria-live="polite"></span>
     </div>
-    <canvas id="canvas" width="640" height="360"></canvas>
-    <video id="video" playsinline muted></video>
+      <canvas id="canvas" width="640" height="360"></canvas>
+      <iframe id="streamable-player" title="Streamable video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <video id="video" playsinline muted></video>
   </section>
 
   <!-- PHASE 2: Heart Tree -->
@@ -279,12 +305,11 @@
 
   <script>
     const MASTER_CONFIG = {
-      phase1Image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ4srg9JoTJ3GQ-CwdN1pYFpNHUC_SOhfKe2kGzxbICrA&s=10",
+      phase1Image: "https://streamable.com/ucjvo3",
       phase2DurationSec: 18.0,
       phase3DurationSec: 12.0,
       phase4DurationSec: 8.0,
       // Phase 1 exact parameters
-      source: "rrb.mp4",
       introText: "When a developer wishes happy birthday to her mahila Mitra",
       introSeconds: 5.0,
       minVideoSeconds: 15.0,
@@ -329,8 +354,19 @@
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     const video = document.getElementById("video");
-    const fileInput = document.getElementById("fileInput");
+    const streamablePlayer = document.getElementById("streamable-player");
     const restartBtn = document.getElementById("restartBtn");
+    const startVideoUrl = document.getElementById("start-video-url");
+    const phaseVideoUrl = document.getElementById("phase-video-url");
+    const videoStatus = document.getElementById("video-status");
+    const phaseVideoStatus = document.getElementById("phase-video-status");
+    const loadVideoBtn = document.getElementById("loadVideoBtn");
+    let hideGateAfterLoad = false;
+
+    function setVideoStatus(message) {
+      videoStatus.textContent = message;
+      phaseVideoStatus.textContent = message;
+    }
 
     let phase = "idle";
     let rafId = null;
@@ -344,6 +380,7 @@
     let softCanvas = document.createElement("canvas");
     let softCtx = softCanvas.getContext("2d");
     let phase1Finished = false;
+    let phase1Timeout = null;
 
     function drawIntroFrame(w, h) {
       const introCanvas = document.createElement("canvas");
@@ -588,8 +625,12 @@
     function advanceFromPhase1() {
       if (phase1Finished) return;
       phase1Finished = true;
+      if (phase1Timeout) clearTimeout(phase1Timeout);
+      phase1Timeout = null;
       phase = "done";
       video.pause();
+      streamablePlayer.style.display = "none";
+      streamablePlayer.src = "about:blank";
       if (rafId) cancelAnimationFrame(rafId);
       startPhase2();
     }
@@ -651,11 +692,82 @@
       }
     });
 
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      video.src = URL.createObjectURL(file);
-      video.onloadedmetadata = () => startSequence();
+    function loadVideoFromLink(rawUrl, hideGate = false) {
+      const value = rawUrl.trim();
+      if (!value) {
+        setVideoStatus("Paste a direct video link first.");
+        return;
+      }
+
+      let url;
+      try {
+        url = new URL(value);
+        if (!["http:", "https:"].includes(url.protocol)) throw new Error("Unsupported protocol");
+      } catch {
+        setVideoStatus("Enter a valid http:// or https:// video link.");
+        return;
+      }
+
+      const streamableMatch = url.hostname.toLowerCase().replace(/^www\./, "").match(/^streamable\.com$/)
+        ? url.pathname.match(/^\/(?:e\/)?([a-z0-9]+)\/?$/i)
+        : null;
+      if (streamableMatch) {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (phase1Timeout) clearTimeout(phase1Timeout);
+        phase1Finished = false;
+        phase = "streamable";
+        hideGateAfterLoad = false;
+        startVideoUrl.value = url.href;
+        phaseVideoUrl.value = url.href;
+        setVideoStatus("Opening Streamable player…");
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        canvas.style.display = "none";
+        streamablePlayer.style.display = "block";
+        streamablePlayer.src = `https://streamable.com/e/${streamableMatch[1]}?autoplay=1&muted=1`;
+        showPhase("phase1");
+        playSong(1);
+        if (hideGate) document.getElementById("start-gate").classList.add("hidden");
+        setVideoStatus("Streamable player loaded. Dot-matrix rendering is available for direct MP4/WebM links.");
+        phase1Timeout = setTimeout(advanceFromPhase1, (CONFIG.introSeconds + CONFIG.minVideoSeconds) * 1000);
+        return;
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      phase = "loading";
+      hideGateAfterLoad = hideGate;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.crossOrigin = "anonymous";
+      setVideoStatus("Loading video link…");
+      video.src = url.href;
+      video.load();
+    }
+
+    video.addEventListener("loadedmetadata", () => {
+      phaseVideoUrl.value = video.currentSrc || video.src;
+      startVideoUrl.value = phaseVideoUrl.value;
+      setVideoStatus("Video ready.");
+      if (hideGateAfterLoad) {
+        document.getElementById("start-gate").classList.add("hidden");
+        hideGateAfterLoad = false;
+      }
+      canvas.style.display = "block";
+      streamablePlayer.style.display = "none";
+      streamablePlayer.src = "about:blank";
+      startSequence();
+    });
+
+    video.addEventListener("error", () => {
+      phase = "idle";
+      setVideoStatus("Could not load this link. Use a direct MP4/WebM URL that allows browser playback.");
+    });
+
+    loadVideoBtn.addEventListener("click", () => loadVideoFromLink(phaseVideoUrl.value));
+    phaseVideoUrl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") loadVideoFromLink(phaseVideoUrl.value);
     });
 
     restartBtn.addEventListener("click", () => startSequence());
@@ -889,9 +1001,7 @@
     }
 
     document.getElementById("start-btn").addEventListener("click", () => {
-      document.getElementById("start-gate").classList.add("hidden");
-      video.src = CONFIG.source;
-      startSequence();
+      loadVideoFromLink(startVideoUrl.value, true);
     });
   </script>
 </body>
